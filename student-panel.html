@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Panel - PBL Management System</title>
+    <link rel="icon" href="fav.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1D4ED8;
+            --primary-dark: #1E40AF;
+            --secondary: #3B82F6;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --sidebar: #1E293B;
+            --sidebar-dark: #0F172A;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .panel-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header i {
+            font-size: 50px;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .sidebar-header p {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .user-card {
+            padding: 20px 25px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .user-info p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .dept-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: var(--secondary);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 15px 0;
+        }
+
+        .nav-menu li {
+            margin: 3px 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+
+        .nav-link i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+
+        .sidebar-footer {
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+        }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: #FCA5A5;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .logout-btn i {
+            margin-right: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* Panel Sections */
+        .panel-section {
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 20px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 6px;
+            transition: width 0.5s;
+        }
+
+        /* Status Cards */
+        .status-approved {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .status-approved i {
+            font-size: 50px;
+            color: var(--success);
+            margin-bottom: 15px;
+        }
+
+        .status-pending {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .status-pending i {
+            font-size: 50px;
+            color: var(--warning);
+            margin-bottom: 15px;
+        }
+
+        .status-available {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .status-available i {
+            font-size: 50px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary i {
+            margin-right: 8px;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-select {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-select:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-select:disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        /* Student List */
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+        }
+
+        .student-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .student-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .student-card.selected {
+            border-color: var(--primary);
+            background: rgba(29, 78, 216, 0.05);
+        }
+
+        .student-card.current-user {
+            background: rgba(29, 78, 216, 0.1);
+        }
+
+        .student-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .student-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .student-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-you {
+            background: var(--primary);
+            color: white;
+        }
+
+        .badge-available {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-grouped {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        /* Create Group Button */
+        .create-group-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 28px;
+            background: var(--success);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s;
+        }
+
+        .create-group-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-control:disabled {
+            background: var(--bg);
+            cursor: not-allowed;
+        }
+
+        .selected-members-list {
+            margin-bottom: 20px;
+        }
+
+        .selected-member {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .member-num {
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            margin-right: 12px;
+        }
+
+        .member-id {
+            margin-left: auto;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Group Details */
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .group-info h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .group-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .group-status.approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .group-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .group-id {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .group-project {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .group-project h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .group-project p {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .member-card {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: var(--bg);
+            border-radius: 12px;
+        }
+
+        .member-card .member-avatar {
+            width: 45px;
+            height: 45px;
+            font-size: 16px;
+            margin-right: 12px;
+        }
+
+        .member-card .member-info h4 {
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .member-card .member-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Submissions */
+        .submissions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .submission-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--border);
+        }
+
+        .submission-item.submitted {
+            border-left-color: var(--success);
+        }
+
+        .submission-item.reviewed {
+            border-left-color: var(--secondary);
+        }
+
+        .submission-item.pending {
+            border-left-color: var(--warning);
+        }
+
+        .submission-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.submitted {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-badge.reviewed {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .status-badge.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .submission-meta {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Results */
+        .results-card {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results-header {
+            margin-bottom: 30px;
+        }
+
+        .grade-badge {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            margin: 0 auto 20px;
+        }
+
+        .total-marks {
+            margin: 30px 0;
+        }
+
+        .marks-value {
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .marks-label {
+            display: block;
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        .marks-breakdown {
+            background: var(--bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+        }
+
+        .breakdown-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--card);
+            border-radius: 8px;
+        }
+
+        .instructor-remarks {
+            background: var(--bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .instructor-remarks h4 {
+            margin-bottom: 15px;
+        }
+
+        .instructor-remarks p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .instructor-remarks small {
+            color: var(--text-muted);
+        }
+
+        /* Notifications */
+        .notification-item {
+            display: flex;
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--border);
+        }
+
+        .notification-item.success {
+            border-left-color: var(--success);
+        }
+
+        .notification-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .notification-item.info {
+            border-left-color: var(--secondary);
+        }
+
+        .notification-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .notification-item.success .notification-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .notification-item.warning .notification-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .notification-item.info .notification-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .notification-content h4 {
+            margin-bottom: 5px;
+        }
+
+        .notification-content p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .notification-content small {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Feedback */
+        .feedback-form {
+            margin-bottom: 30px;
+        }
+
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .feedback-item {
+            padding: 20px;
+            background: var(--bg);
+            border-radius: 12px;
+        }
+
+        .feedback-item.complaint {
+            border-left: 4px solid var(--danger);
+        }
+
+        .feedback-item.suggestion {
+            border-left: 4px solid var(--secondary);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .feedback-type {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .feedback-item.complaint .feedback-type {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .feedback-item.suggestion .feedback-type {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .feedback-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .feedback-status.resolved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .feedback-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .feedback-status.in-progress {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+
+        .feedback-item h4 {
+            margin-bottom: 10px;
+        }
+
+        .feedback-item p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .feedback-response {
+            background: var(--card);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        /* Deadlines */
+        .deadline-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            background: var(--bg);
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .deadline-card.urgent {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+        }
+
+        .deadline-card.overdue {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+        }
+
+        .deadline-info h4 {
+            margin-bottom: 8px;
+        }
+
+        .deadline-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .deadline-date {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .deadline-date i {
+            margin-right: 5px;
+        }
+
+        .deadline-countdown {
+            text-align: center;
+        }
+
+        .countdown {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+        }
+
+        .count-number {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .count-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-left: 5px;
+        }
+
+        .countdown-time {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .overdue-text {
+            color: var(--danger);
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state i {
+            font-size: 60px;
+            color: var(--border);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        /* Preview Cards */
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .preview-header h3 {
+            font-size: 16px;
+        }
+
+        .preview-header a {
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .preview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .preview-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .preview-item i {
+            margin-right: 10px;
+            color: var(--primary);
+        }
+
+        .deadline-preview-card {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid var(--warning);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .deadline-preview-card h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .deadline-countdown-small {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .deadline-countdown-small .count-number {
+            font-size: 24px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .students-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Student Panel</h2>
+                <p>PBL Management System</p>
+            </div>
+
+            <div class="user-card">
+                <div class="user-avatar" id="userAvatar">S</div>
+                <div class="user-info">
+                    <h4 id="studentName">Student Name</h4>
+                    <p id="studentId">ID: 000-XX</p>
+                    <span class="dept-badge" id="deptBadge">DEPARTMENT</span>
+                </div>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a class="nav-link" data-section="students"><i class="fas fa-users"></i> Department Students</a></li>
+                <li><a class="nav-link" data-section="group"><i class="fas fa-user-friends"></i> My Group</a></li>
+                <li><a class="nav-link" data-section="submissions"><i class="fas fa-file-alt"></i> Submissions</a></li>
+                <li><a class="nav-link" data-section="results"><i class="fas fa-trophy"></i> Results</a></li>
+                <li><a class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a class="nav-link" data-section="feedback"><i class="fas fa-comment-alt"></i> Feedback</a></li>
+                <li><a class="nav-link" data-section="deadlines"><i class="fas fa-clock"></i> Deadlines</a></li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                <h1>Student Dashboard</h1>
+                <div class="header-actions">
+                    <span id="currentDate"></span>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section class="panel-section active" id="dashboard-section">
+                <div class="progress-section card">
+                    <div class="progress-header">
+                        <span>Project Progress</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card" id="statusCard">
+                        <i class="fas fa-user"></i>
+                        <h3>--</h3>
+                        <p>Status</p>
+                    </div>
+
+                    <div class="stat-card" id="groupInfoCard" style="display: none;">
+                        <i class="fas fa-users"></i>
+                        <h3 id="dashGroupId">--</h3>
+                        <p id="dashGroupName">No Group</p>
+                    </div>
+
+                    <div class="card" id="notificationsPreview">
+                        <div class="preview-header">
+                            <h3>Notifications</h3>
+                            <a href="#" onclick="panel.showSection('notifications')">View All</a>
+                        </div>
+                        <div class="preview-list">
+                            <div class="preview-item"><i class="fas fa-info-circle"></i> Welcome to PBL System</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="deadlinesPreview">
+                    <div class="preview-header">
+                        <h3>Upcoming Deadlines</h3>
+                        <a href="#" onclick="panel.showSection('deadlines')">View All</a>
+                    </div>
+                    <p style="color: var(--text-muted);">No upcoming deadlines</p>
+                </div>
+            </section>
+
+            <!-- Students Section -->
+            <section class="panel-section" id="students-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Department Students</h3>
+                        <p style="color: var(--text-muted);">Select 2 members to create a group (Max 3 members per group)</p>
+                    </div>
+                    <div class="students-grid" id="studentsList">
+                        <!-- Students loaded dynamically -->
+                    </div>
+                </div>
+                <button class="create-group-btn" id="createGroupBtn" style="display: none;">
+                    <i class="fas fa-plus"></i> Create Group
+                </button>
+            </section>
+
+            <!-- Group Section -->
+            <section class="panel-section" id="group-section">
+                <div id="groupDetails">
+                    <!-- Group details loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Submissions Section -->
+            <section class="panel-section" id="submissions-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Project Submissions</h3>
+                    </div>
+                    <div id="submissionsList">
+                        <!-- Submissions loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="panel-section" id="results-section">
+                <div id="resultsContainer">
+                    <!-- Results loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section class="panel-section" id="notifications-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">All Notifications</h3>
+                    </div>
+                    <div id="notificationsList">
+                        <!-- Notifications loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feedback Section -->
+            <section class="panel-section" id="feedback-section">
+                <div class="card feedback-form">
+                    <div class="card-header">
+                        <h3 class="card-title">Submit Feedback</h3>
+                    </div>
+                    <form id="feedbackForm" onsubmit="event.preventDefault(); panel.submitFeedback();">
+                        <div class="form-group">
+                            <label>Feedback Type</label>
+                            <select class="form-control" id="feedbackType">
+                                <option value="complaint">Complaint</option>
+                                <option value="suggestion">Suggestion</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" class="form-control" id="feedbackSubject" placeholder="Enter subject">
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea class="form-control" id="feedbackMessage" rows="4" placeholder="Enter your feedback"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">Submit Feedback</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Department Feedback</h3>
+                    </div>
+                    <div class="feedback-list" id="feedbackList">
+                        <!-- Feedback loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deadlines Section -->
+            <section class="panel-section" id="deadlines-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Project Deadlines</h3>
+                    </div>
+                    <div id="deadlinesList">
+                        <!-- Deadlines loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div class="modal" id="groupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create Group</h2>
+                <button class="modal-close" onclick="document.getElementById('groupModal').style.display='none'">&times;</button>
+            </div>
+            <div class="selected-members-list" id="selectedMembersList"></div>
+            <form onsubmit="event.preventDefault(); panel.submitGroup();">
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" class="form-control" id="projectTitle" placeholder="Enter project title" required>
+                </div>
+                <div class="form-group">
+                    <label>Project Description</label>
+                    <textarea class="form-control" id="projectDesc" rows="3" placeholder="Brief description of your project"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Member 1 (You) - Email</label>
+                    <input type="email" class="form-control" id="member1Email" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Member 1 - CGPA</label>
+                    <input type="text" class="form-control" id="member1Cgpa" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Member 2 - Email</label>
+                    <input type="email" class="form-control" id="member2Email" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Member 2 - CGPA</label>
+                    <input type="text" class="form-control" id="member2Cgpa" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Member 3 - Email</label>
+                    <input type="email" class="form-control" id="member3Email" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Member 3 - CGPA</label>
+                    <input type="text" class="form-control" id="member3Cgpa" disabled>
+                </div>
+                <button type="submit" class="btn-primary">Submit Group Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Submit Document Modal -->
+    <div class="modal" id="submitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submit Document</h2>
+                <button class="modal-close" onclick="document.getElementById('submitModal').style.display='none'">&times;</button>
+            </div>
+            <form onsubmit="event.preventDefault(); panel.submitDocument();">
+                <input type="hidden" id="submitStage">
+                <div class="form-group">
+                    <label>Select Document</label>
+                    <input type="file" class="form-control" id="documentFile" accept=".pdf,.doc,.docx">
+                </div>
+                <button type="submit" class="btn-primary">Submit</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/student-data.js"></script>
+    <script src="js/student-panel.js"></script>
+    <script>
+        // Set current date
+        document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    </script>
+</body>
+</html>

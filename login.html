@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - PBL Management System</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #3B82F6 100%);
+            padding: 20px;
+        }
+        
+        /* Login Container */
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 45px 35px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Header */
+        .login-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .login-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: white;
+            box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+        }
+        
+        .login-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 6px;
+        }
+        
+        .login-header p {
+            font-size: 14px;
+            color: #6B7280;
+        }
+        
+        /* Form */
+        .login-form {
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 14px;
+            border: 2px solid #E5E7EB;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            background: #F9FAFB;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3B82F6;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-control::placeholder {
+            color: #9CA3AF;
+        }
+        
+        /* Button */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(29, 78, 216, 0.35);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        /* Demo Accounts */
+        .demo-section {
+            background: #F8FAFC;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .demo-section h3 {
+            font-size: 12px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .demo-section h3 i {
+            color: #1D4ED8;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .demo-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+            text-align: center;
+        }
+        
+        .demo-item .role {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1D4ED8;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+        
+        .demo-item .credentials {
+            font-size: 11px;
+            color: #6B7280;
+            line-height: 1.4;
+        }
+        
+        /* Login Type Selector */
+        .login-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .login-type-btn {
+            flex: 1;
+            padding: 12px;
+            background: #F3F4F6;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6B7280;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .login-type-btn:hover {
+            background: #E5E7EB;
+        }
+        
+        .login-type-btn.active {
+            background: #DBEAFE;
+            border-color: #3B82F6;
+            color: #1D4ED8;
+        }
+        
+        .login-type-btn i {
+            font-size: 14px;
+        }
+        
+        /* Back Link */
+        .back-link {
+            text-align: center;
+        }
+        
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #6B7280;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-back:hover {
+            color: #1D4ED8;
+            background: rgba(29, 78, 216, 0.05);
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid #EF4444;
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            font-size: 14px;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Error Message */
+        .error-message {
+            background: #FEE2E2;
+            color: #DC2626;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            border-left: 3px solid #DC2626;
+            display: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 25px;
+            }
+            
+            .login-header h1 {
+                font-size: 20px;
+            }
+            
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-type-selector {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Container -->
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h1>Staff Portal</h1>
+                <p>Sign in as Admin or Instructor</p>
+            </div>
+            
+            <!-- Login Type Selector -->
+            <div class="login-type-selector">
+                <button type="button" class="login-type-btn active" data-role="admin">
+                    <i class="fas fa-shield-alt"></i>
+                    Admin
+                </button>
+                <button type="button" class="login-type-btn" data-role="instructor">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    Instructor
+                </button>
+            </div>
+            
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message">
+                <i class="fas fa-exclamation-circle"></i> <span id="errorText">Invalid credentials</span>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="login-form">
+                <input type="hidden" id="role" name="role" value="admin">
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required 
+                           placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required 
+                           placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </button>
+            </form>
+            
+            <!-- Demo Accounts -->
+            <div class="demo-section">
+                <h3><i class="fas fa-info-circle"></i> Demo Credentials</h3>
+                <div class="demo-grid">
+                    <div class="demo-item">
+                        <div class="role">Admin</div>
+                        <div class="credentials">admin@pbl.com<br>123456</div>
+                    </div>
+                    <div class="demo-item">
+                        <div class="role">Instructor</div>
+                        <div class="credentials">instructor@pbl.com<br>123456</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Back Link -->
+            <div class="back-link">
+                <a href="index.html" class="btn-back">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // Login Type Selector
+        document.querySelectorAll('.login-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.login-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('role').value = this.dataset.role;
+            });
+        });
+        
+        // Form Submit Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Demo authentication
+            const credentials = {
+                'admin': { email: 'admin@pbl.com', password: '123456' },
+                'instructor': { email: 'instructor@pbl.com', password: '123456' }
+            };
+            
+            const expected = credentials[role];
+            
+            if (email === expected.email && password === expected.password) {
+                // Store session
+                localStorage.setItem('loggedInUser', JSON.stringify({
+                    email: email,
+                    role: role,
+                    name: role === 'admin' ? 'PBL Manager' : 'Dr. Ahmed Hassan',
+                    loginTime: new Date().toISOString()
+                }));
+                
+                // Redirect
+                window.location.href = role === 'admin' ? 'admin-dashboard.html' : 'instructor-dashboard.html';
+            } else {
+                errorText.textContent = 'Invalid email or password';
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

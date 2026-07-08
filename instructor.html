@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - PBL Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="fav.png">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .loading-container {
+            text-align: center;
+            color: white;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <h2>Loading Instructor Dashboard...</h2>
+        <p>Please wait while we verify your credentials</p>
+    </div>
+
+    <script>
+        // Check if user is logged in and is instructor
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+        
+        if (!loggedInUser) {
+            // Not logged in, redirect to login
+            window.location.href = 'login.html';
+        } else if (loggedInUser.role !== 'instructor') {
+            // Not instructor, redirect to appropriate dashboard
+            const dashboardMap = {
+                'admin': 'admin.html',
+                'student': 'student.html'
+            };
+            window.location.href = dashboardMap[loggedInUser.role] || 'login.html';
+        } else {
+            // Valid instructor, load instructor dashboard
+            window.location.href = 'instructor-dashboard.html';
+        }
+    </script>
+</body>
+</html>

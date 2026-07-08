@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PBL Management System</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="icon" href="fav.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Admin Dashboard - Unified Theme */
+        :root {
+            --dashboard-primary: #1D4ED8;
+            --dashboard-primary-dark: #1E40AF;
+            --dashboard-secondary: #3B82F6;
+            --dashboard-bg: #F8FAFC;
+            --dashboard-card: #FFFFFF;
+            --dashboard-text: #1F2937;
+            --dashboard-text-muted: #6B7280;
+            --dashboard-border: #E5E7EB;
+            --dashboard-sidebar: #1E293B;
+            --dashboard-sidebar-dark: #0F172A;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--dashboard-bg);
+            min-height: 100vh;
+            color: var(--dashboard-text);
+        }
+        
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar - Unified Dark Theme */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--dashboard-sidebar) 0%, var(--dashboard-sidebar-dark) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header i {
+            font-size: 50px;
+            margin-bottom: 10px;
+            color: var(--dashboard-secondary);
+        }
+        
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin: 5px 0;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--dashboard-primary);
+        }
+        
+        .sidebar-menu i {
+            width: 25px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            background: var(--dashboard-bg);
+            min-height: 100vh;
+        }
+        
+        /* Top Header */
+        .content-header {
+            background: var(--dashboard-card);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .content-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--dashboard-text);
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info span {
+            font-weight: 500;
+            color: var(--dashboard-text-muted);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--dashboard-primary) 0%, var(--dashboard-secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Content Area */
+        .content-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* Cards - Unified Design */
+        .card {
+            background: var(--dashboard-card);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid var(--dashboard-border);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--dashboard-border);
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            color: var(--dashboard-text);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .card-header h3 i {
+            color: var(--dashboard-primary);
+            margin-right: 10px;
+        }
+        
+        /* Analytics Grid */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .analytics-card {
+            border-radius: 12px;
+            padding: 25px;
+            color: white;
+            transition: transform 0.3s;
+        }
+        
+        .analytics-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .analytics-card .label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        
+        .analytics-card .value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+        
+        .analytics-card .icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        /* Buttons - Consistent Styling */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--dashboard-primary) 0%, var(--dashboard-secondary) 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: var(--dashboard-bg);
+            color: var(--dashboard-text-muted);
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8eaf6;
+        }
+        
+        .btn-success {
+            background: #43e97b;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #2ecc71;
+        }
+        
+        .btn-danger {
+            background: #ff5252;
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        /* Tables - Professional Styling */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dashboard-text-muted);
+            border-bottom: 2px solid #eee;
+            white-space: nowrap;
+        }
+        
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-primary {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .badge-success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .badge-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .badge-danger {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+        
+        .badge-info {
+            background: #e0f7fa;
+            color: #00838f;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dashboard-text-muted);
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--dashboard-primary);
+        }
+        
+        /* Filters */
+        .filters-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filters-row select,
+        .filters-row input {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        
+        /* Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: var(--dashboard-card);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-close:hover {
+            color: var(--dashboard-text);
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .progress-bar-bg {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+        
+        .progress-bar-fill span {
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Stats Cards in Instructor Section */
+        .stats-cards {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 15px 25px;
+            background: var(--dashboard-bg);
+            border-radius: 10px;
+        }
+        
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dashboard-primary);
+        }
+        
+        .stat-box .label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        /* Notification Cards */
+        .notification-card {
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .notification-card.unread {
+            background: #f8f9fa;
+        }
+        
+        .notif-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .notif-content {
+            flex: 1;
+        }
+        
+        .notif-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--dashboard-text);
+        }
+        
+        .notif-message {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .notif-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+            .main-content {
+                margin-left: 240px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+            .content-header {
+                padding: 15px 20px;
+            }
+            .content-section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h3 style="color: #1D4ED8 ;">PBL Manager </h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Analytics Dashboard</a></li>
+                <li><a href="#groups" class="nav-link" data-section="groups"><i class="fas fa-users"></i> Group Overview</a></li>
+                <li><a href="#instructors" class="nav-link" data-section="instructors"><i class="fas fa-chalkboard-teacher"></i> Instructor Management</a></li>
+                <li><a href="#schedule" class="nav-link" data-section="schedule"><i class="fas fa-calendar-alt"></i> Schedule Management</a></li>
+                <li><a href="#evaluation" class="nav-link" data-section="evaluation"><i class="fas fa-clipboard-check"></i> Evaluation Management</a></li>
+                <li><a href="#notifications" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="#feedback" class="nav-link" data-section="feedback"><i class="fas fa-comments"></i> Feedback/Complaints</a></li>
+                <li><a href="#" onclick="logout()" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="content-header">
+                <h1>Admin Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Admin</span>
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section">
+                <!-- Analytics Cards -->
+                <div class="analytics-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%); border-radius: 15px; padding: 25px; color: white;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Total Students</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsStudents">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 15px; padding: 25px; color: white;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Total Groups</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsGroups">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 15px; padding: 25px; color: white;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Total Instructors</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsInstructors">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); border-radius: 15px; padding: 25px; color: white;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Pending Evaluations</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsPendingEvals">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 15px; padding: 25px; color: white;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.9; margin-bottom: 8px;">Completed Evaluations</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsCompletedEvals">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border-radius: 15px; padding: 25px; color: #333;">
+                        <div style="display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <p style="font-size: 14px; opacity: 0.8; margin-bottom: 8px;">Total Schedules</p>
+                                <h3 style="font-size: 36px; font-weight: 700;" id="analyticsSchedules">0</h3>
+                            </div>
+                            <div style="width: 60px; height: 60px; background: rgba(0,0,0,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Tracker -->
+                <div class="card" style="margin-bottom: 30px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-chart-line"></i> System Completion Progress</h3>
+                        <span style="font-size: 24px; font-weight: bold; color: #1D4ED8;" id="progressPercentage">0%</span>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="background: #F8FAFC; border-radius: 10px; height: 30px; overflow: hidden; margin-bottom: 20px;">
+                            <div id="systemProgressBar" style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); height: 100%; width: 0%; border-radius: 10px; transition: width 1s ease-in-out; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px;">
+                                <span style="color: white; font-weight: bold; font-size: 12px;"></span>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #1D4ED8;" id="progressSchedules">0%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Schedules</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #EF4444;" id="progressEvaluations">0%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Evaluations</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #3B82F6;" id="progressNotifications">0%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Notifications</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #10B981;" id="progressGroups">0%</div>
+                                <div style="font-size: 12px; color: #666; margin-top: 5px;">Groups</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department Stats & Recent Activity -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-building"></i> Department Overview</h3>
+                        </div>
+                        <div id="departmentStats" style="padding: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f7fa; border-radius: 8px; margin-bottom: 10px;">
+                                <span><i class="fas fa-laptop-code" style="color: #667eea; margin-right: 10px;"></i> BSIT</span>
+                                <span style="font-weight: bold;" id="deptBSIT">0 students</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f7fa; border-radius: 8px; margin-bottom: 10px;">
+                                <span><i class="fas fa-brain" style="color: #f5576c; margin-right: 10px;"></i> BSAI</span>
+                                <span style="font-weight: bold;" id="deptBSAI">0 students</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f7fa; border-radius: 8px; margin-bottom: 10px;">
+                                <span><i class="fas fa-code" style="color: #00f2fe; margin-right: 10px;"></i> BSSE</span>
+                                <span style="font-weight: bold;" id="deptBSSE">0 students</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f7fa; border-radius: 8px; margin-bottom: 10px;">
+                                <span><i class="fas fa-robot" style="color: #EC4899; margin-right: 10px;"></i> BSRO</span>
+                                <span style="font-weight: bold;" id="deptBSRO">0 students</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #f5f7fa; border-radius: 8px;">
+                                <span><i class="fas fa-shield-alt" style="color: #43e97b; margin-right: 10px;"></i> BSCBS</span>
+                                <span style="font-weight: bold;" id="deptBSCBS">0 students</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                        </div>
+                        <div id="recentActivity" style="padding: 15px; max-height: 300px; overflow-y: auto;">
+                            <p style="color: #888; text-align: center; padding: 30px;">No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Group Overview Section -->
+            <section id="groups-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <h3><i class="fas fa-users"></i> All Groups Overview</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="groupSearchInput" placeholder="Search groups..." style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; min-width: 200px;">
+                            <select id="groupFilterDept" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Departments</option>
+                                <option value="BSIT">BSIT</option>
+                                <option value="BSAI">BSAI</option>
+                                <option value="BSSE">BSSE</option>
+                                <option value="BSRO">BSRO</option>
+                                <option value="BSCBS">BSCBS</option>
+                            </select>
+                            <select id="groupFilterStatus" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div id="groupsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Members</th>
+                                    <th>Instructor</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupsTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 30px; color: #888;">No groups available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Instructor Management Section -->
+            <section id="instructors-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-chalkboard-teacher"></i> Instructor Management</h3>
+                        <div style="display: flex; gap: 15px;">
+                            <div style="text-align: center; padding: 10px 20px; background: #f5f7fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #1D4ED8;" id="instructorTotal">0</div>
+                                <div style="font-size: 12px; color: #6B7280;">Total</div>
+                            </div>
+                            <div style="text-align: center; padding: 10px 20px; background: #f5f7fa; border-radius: 10px;">
+                                <div style="font-size: 24px; font-weight: bold; color: #10B981;" id="instructorActive">0</div>
+                                <div style="font-size: 12px; color: #6B7280;">Active</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div id="instructorsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Instructor</th>
+                                    <th>Email</th>
+                                    <th>Assigned Department</th>
+                                    <th>Groups Managed</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="instructorsTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 30px; color: #888;">No instructors available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schedule Management Section -->
+            <section id="schedule-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-calendar-alt"></i> Schedule Management</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="refreshSchedules()">
+                                <i class="fas fa-sync-alt"></i> Refresh
+                            </button>
+                            <button class="btn btn-primary" onclick="showAddScheduleModal()">
+                                <i class="fas fa-plus"></i> Create Schedule
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container" id="scheduleList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Schedule ID</th>
+                                    <th>Title</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Room</th>
+                                    <th>Instructor</th>
+                                    <th>Department</th>
+                                    <th>Type</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scheduleTableBody">
+                                <tr>
+                                    <td colspan="9" class="empty-state">No schedules available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evaluation Management Section -->
+            <section id="evaluation-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <h3><i class="fas fa-clipboard-check"></i> Evaluation Management</h3>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <select id="evaluationFilterType" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Types</option>
+                                <option value="Proposal">Proposal</option>
+                                <option value="Mid">Mid</option>
+                                <option value="Final">Final</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container" id="evaluationsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Eval ID</th>
+                                    <th>Group Name</th>
+                                    <th>Department</th>
+                                    <th>Instructor</th>
+                                    <th>Type</th>
+                                    <th>Submission Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="evaluationsTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">No evaluations available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File Handling Section -->
+            <section id="files-section" class="content-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Uploaded Files</h3>
+                    </div>
+                    <div id="filesList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>File Name</th>
+                                    <th>Group ID</th>
+                                    <th>Type</th>
+                                    <th>Upload Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="filesTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 30px; color: #888;">No files available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section id="notifications-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header">
+                        <h3><i class="fas fa-paper-plane"></i> Send New Notification</h3>
+                    </div>
+                    <form id="notificationForm" style="padding: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;">
+                            <div class="form-group">
+                                <label for="notificationTitle">Title</label>
+                                <input type="text" id="notificationTitle" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                            </div>
+                            <div class="form-group">
+                                <label for="notificationType">Type</label>
+                                <select id="notificationType" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                    <option value="info">Info</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="important">Important</option>
+                                    <option value="normal">Normal</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="notificationSendTo">Send To</label>
+                                <select id="notificationSendTo" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                                    <option value="both">Students & Instructors</option>
+                                    <option value="students">Students Only</option>
+                                    <option value="instructors">Instructors Only</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label for="notificationMessage">Message</label>
+                            <textarea id="notificationMessage" rows="4" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;"></textarea>
+                        </div>
+                        <div style="text-align: right;">
+                            <button type="submit" class="btn btn-primary" style="padding: 12px 30px;">
+                                <i class="fas fa-paper-plane"></i> Send Notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-list"></i> System Notifications</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="notifFilterSource" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Sources</option>
+                                <option value="admin">Admin</option>
+                                <option value="instructor">Instructor</option>
+                                <option value="system">System</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="notificationsList" style="padding: 20px;">
+                        <div id="notificationsCards">
+                            <p style="color: #888; text-align: center; padding: 30px;">No notifications</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feedback Section -->
+            <section id="feedback-section" class="content-section" style="display: none;">
+                <div class="card" style="margin-bottom: 20px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3><i class="fas fa-comments"></i> Student Feedback & Complaints</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="feedbackFilterType" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Types</option>
+                                <option value="Complaint">Complaint</option>
+                                <option value="Suggestion">Suggestion</option>
+                            </select>
+                            <select id="feedbackFilterStatus" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <option value="">All Status</option>
+                                <option value="Noted">Noted</option>
+                                <option value="Accepted">Accepted</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="feedbackCards">
+                    <p style="color: #888; text-align: center; padding: 30px;">No feedback</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <!-- Modals -->
+    <!-- Schedule Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="scheduleModalTitle">Create Schedule</h3>
+                <button class="modal-close" onclick="closeScheduleModal()">&times;</button>
+            </div>
+            <form id="scheduleForm" class="modal-body">
+                <input type="hidden" id="scheduleId">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="scheduleTitle" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="scheduleType" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                            <option value="Proposal Defense">Proposal Defense</option>
+                            <option value="Mid Evaluation">Mid Evaluation</option>
+                            <option value="Final Defense">Final Defense</option>
+                            <option value="Progress Review">Progress Review</option>
+                            <option value="Workshop">Workshop</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="scheduleDate" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="text" id="scheduleTime" placeholder="e.g., 10:00 AM - 12:00 PM" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Room</label>
+                        <input type="text" id="scheduleRoom" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="scheduleDept" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                            <option value="BSIT">BSIT</option>
+                            <option value="BSAI">BSAI</option>
+                            <option value="BSSE">BSSE</option>
+                            <option value="BSRO">BSRO</option>
+                            <option value="BSCBS">BSCBS</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Instructor</label>
+                    <select id="scheduleInstructor" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="">Select Instructor</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeScheduleModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Schedule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Evaluation View Modal (Simplified - View Only) -->
+    <div id="evaluationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Evaluation Report</h3>
+                <button class="modal-close" onclick="closeEvaluationModal()">&times;</button>
+            </div>
+            <div id="evaluationViewContent" class="modal-body">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEvaluationModal()">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadEvalBtn">
+                    <i class="fas fa-download"></i> Download Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Response Modal -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>Respond to Feedback</h3>
+                <button class="modal-close" onclick="closeFeedbackModal()">&times;</button>
+            </div>
+            <form id="feedbackForm" class="modal-body">
+                <input type="hidden" id="feedbackId">
+                <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p><strong>From:</strong> <span id="fbStudentName"></span> (<span id="fbStudentId"></span>)</p>
+                    <p><strong>Type:</strong> <span id="fbType"></span></p>
+                    <p style="margin-top: 10px; font-style: italic;" id="fbMessage"></p>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Status</label>
+                    <select id="fbStatus" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="Noted">Noted</option>
+                        <option value="Accepted">Accepted</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Response</label>
+                    <textarea id="fbResponse" rows="3" placeholder="Enter your response to the student..." style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Response</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Instructor Department Assignment Modal -->
+    <div id="instructorModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3>Assign Instructor to Department</h3>
+                <button class="modal-close" onclick="closeInstructorModal()">&times;</button>
+            </div>
+            <form id="instructorForm" class="modal-body">
+                <input type="hidden" id="instructorId">
+                <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <p style="margin: 0;"><strong>Instructor:</strong> <span id="instructorName"></span></p>
+                    <p style="margin: 5px 0 0 0; font-size: 13px; color: #6B7280;">Assign this instructor to manage one department. All groups in that department will be under their supervision.</p>
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>Select Department to Assign</label>
+                    <select id="instructorDept" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="">Select Department</option>
+                        <option value="BSIT">BSIT - Bachelor of Science in Information Technology</option>
+                        <option value="BSAI">BSAI - Bachelor of Science in Artificial Intelligence</option>
+                        <option value="BSSE">BSSE - Bachelor of Science in Software Engineering</option>
+                        <option value="BSRO">BSRO - Bachelor of Science in Robotics</option>
+                        <option value="BSCBS">BSCBS - Bachelor of Science in Cyber Security</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeInstructorModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign Instructor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/admin-data.js"></script>
+    <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

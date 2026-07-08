@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instructor Dashboard - PBL Management System</title>
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="icon" href="fav.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Instructor Dashboard - Unified Theme */
+        :root {
+            --dashboard-primary: #1D4ED8;
+            --dashboard-primary-dark: #1E40AF;
+            --dashboard-secondary: #3B82F6;
+            --dashboard-bg: #F8FAFC;
+            --dashboard-card: #FFFFFF;
+            --dashboard-text: #1F2937;
+            --dashboard-text-muted: #6B7280;
+            --dashboard-border: #E5E7EB;
+            --dashboard-sidebar: #1E293B;
+            --dashboard-sidebar-dark: #0F172A;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--dashboard-bg);
+            min-height: 100vh;
+            color: var(--dashboard-text);
+        }
+        
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar - Unified Dark Theme */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--dashboard-sidebar) 0%, var(--dashboard-sidebar-dark) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header i {
+            font-size: 50px;
+            margin-bottom: 10px;
+            color: var(--dashboard-secondary);
+        }
+        
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            margin: 5px 0;
+        }
+        
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            font-size: 14px;
+        }
+        
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--dashboard-primary);
+        }
+        
+        .sidebar-menu i {
+            width: 25px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            background: var(--dashboard-bg);
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .content-header {
+            background: var(--dashboard-card);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .content-header h1 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--dashboard-text);
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info span {
+            font-weight: 500;
+            color: var(--dashboard-text-muted);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--dashboard-primary) 0%, var(--dashboard-secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Content Sections */
+        .content-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--dashboard-card);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            color: var(--dashboard-text);
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .card-header h3 i {
+            color: var(--dashboard-primary);
+            margin-right: 10px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--dashboard-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--dashboard-text);
+            margin-bottom: 8px;
+        }
+        
+        .stat-change {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .stat-change.positive {
+            color: #43e97b;
+        }
+        
+        .stat-change.negative {
+            color: #ff5252;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 15px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .progress-bar-bg {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--dashboard-text-muted);
+            border-bottom: 2px solid #eee;
+            white-space: nowrap;
+        }
+        
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            color: #666;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--dashboard-primary) 0%, var(--dashboard-secondary) 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: #43e97b;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #2ecc71;
+        }
+        
+        .btn-danger {
+            background: #ff5252;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e53935;
+        }
+        
+        .btn-secondary {
+            background: var(--dashboard-bg);
+            color: var(--dashboard-text-muted);
+            border: 1px solid #ddd;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8eaf6;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .badge-approved {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .badge-rejected {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+        
+        .badge-submitted {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .badge-reviewed {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .badge-admin {
+            background: #ede7f6;
+            color: #5e35b1;
+            font-weight: 600;
+        }
+
+        .badge-instructor {
+            background: #e0f7fa;
+            color: #00838f;
+            font-weight: 600;
+        }
+
+        .badge-urgent {
+            background: #ffebee;
+            color: #c62828;
+            font-weight: 600;
+        }
+
+        .badge-important {
+            background: #fff3e0;
+            color: #ef6c00;
+            font-weight: 600;
+        }
+
+        .badge-normal {
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-weight: 600;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dashboard-text-muted);
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--dashboard-primary);
+        }
+        
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: var(--dashboard-card);
+            border-radius: 15px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            padding: 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .modal-close:hover {
+            color: var(--dashboard-text);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        /* Grid Layouts */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        /* Activity Items */
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-item i {
+            width: 40px;
+            height: 40px;
+            background: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1976d2;
+        }
+        
+        .activity-content {
+            flex: 1;
+        }
+        
+        .activity-content p {
+            margin: 0;
+            font-weight: 500;
+            color: var(--dashboard-text);
+        }
+        
+        .activity-content small {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .toast.success {
+            background: #43e97b;
+        }
+        
+        .toast.error {
+            background: #ff5252;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <h3 style="color: #1D4ED8 ;">Instructor Portal</h3>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="nav-link active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                <li><a href="#groups" class="nav-link" data-section="groups"><i class="fas fa-users"></i> Group Approval</a></li>
+                <li><a href="#proposals" class="nav-link" data-section="proposals"><i class="fas fa-file-alt"></i> Proposal Review</a></li>
+                <li><a href="#evaluation" class="nav-link" data-section="evaluation"><i class="fas fa-clipboard-check"></i> Evaluation System</a></li>
+                <li><a href="#notifications" class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+                <li><a href="#" onclick="logout()" class="nav-link"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <div class="content-header">
+                <h1>Instructor Dashboard</h1>
+                <div class="user-info">
+                    <span id="userName">Loading...</span>
+                    <div class="user-avatar" id="userAvatar">I</div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3><i class="fas fa-users" style="color: #1D4ED8; margin-right: 8px;"></i>Total Groups Assigned</h3>
+                        <div class="stat-value" id="totalGroups">0</div>
+                        <div class="stat-change positive">Under your supervision</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3><i class="fas fa-clock" style="color: #F59E0B; margin-right: 8px;"></i>Pending Evaluations</h3>
+                        <div class="stat-value" id="pendingEvaluations">0</div>
+                        <div class="stat-change negative">Awaiting your review</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3><i class="fas fa-check-circle" style="color: #10B981; margin-right: 8px;"></i>Completed Evaluations</h3>
+                        <div class="stat-value" id="completedEvaluations">0</div>
+                        <div class="stat-change positive">Reviewed</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3><i class="fas fa-chart-line" style="color: #3B82F6; margin-right: 8px;"></i>Overall Progress</h3>
+                        <div class="stat-value" id="progressPercentage">0%</div>
+                        <div class="progress-container">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    </div>
+                    <div id="recentActivity">
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Group Approval Section -->
+            <section id="groups-section" class="content-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-user-plus"></i> Group Creation Requests</h3>
+                        <span class="badge badge-pending" id="pendingRequestsBadge">0 Pending</span>
+                    </div>
+                    <div class="table-container" id="groupsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Department</th>
+                                    <th>Members</th>
+                                    <th>Created Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupsTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">No group requests available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users"></i> My Assigned Groups</h3>
+                    </div>
+                    <div class="table-container" id="assignedGroupsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Department</th>
+                                    <th>Members</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignedGroupsTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No assigned groups</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Proposal Review Section -->
+            <section id="proposals-section" class="content-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-alt"></i> Submitted Proposals</h3>
+                    </div>
+                    <div class="table-container" id="proposalsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Project Title</th>
+                                    <th>Submitted By</th>
+                                    <th>Submitted Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="proposalsTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">No proposals submitted yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evaluation System Section -->
+            <section id="evaluation-section" class="content-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clipboard-check"></i> Mid Evaluation</h3>
+                    </div>
+                    <div class="table-container" id="midEvaluationsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Project Title</th>
+                                    <th>Design</th>
+                                    <th>Functionality</th>
+                                    <th>Docs</th>
+                                    <th>Presentation</th>
+                                    <th>Total</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="midEvaluationsTableBody">
+                                <tr>
+                                    <td colspan="9" class="empty-state">No mid evaluations available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-graduation-cap"></i> Final Evaluation</h3>
+                    </div>
+                    <div class="table-container" id="finalEvaluationsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Group ID</th>
+                                    <th>Group Name</th>
+                                    <th>Project Title</th>
+                                    <th>Final Marks</th>
+                                    <th>Grade</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="finalEvaluationsTableBody">
+                                <tr>
+                                    <td colspan="7" class="empty-state">No final evaluations available</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section id="notifications-section" class="content-section" style="display: none;">
+                
+                <!-- Admin Notifications (Incoming) -->
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%); color: white;">
+                        <h3><i class="fas fa-bell"></i> Admin Notifications</h3>
+                        <span class="badge" style="background: rgba(255,255,255,0.2); color: white;" id="adminNotifBadge">0 New</span>
+                    </div>
+                    <div class="table-container" id="adminNotificationsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Message</th>
+                                    <th>Type</th>
+                                    <th>Received Date</th>
+                                    <th>Sender</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminNotificationsTableBody">
+                                <tr>
+                                    <td colspan="4" class="empty-state">No notifications from Admin</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Send Notification Form -->
+                <div class="card">
+                    <div class="card-header" style="background: linear-gradient(135deg, #059669 0%, #10B981 100%); color: white;">
+                        <h3><i class="fas fa-paper-plane"></i> Send Notification to Students</h3>
+                    </div>
+                    <form id="notificationForm">
+                        <div class="form-grid" style="padding: 20px;">
+                            <div class="form-group">
+                                <label for="notificationTitle">Title</label>
+                                <input type="text" id="notificationTitle" class="form-control" placeholder="Enter notification title" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="notificationType">Type</label>
+                                <select id="notificationType" class="form-control" required>
+                                    <option value="normal">Normal</option>
+                                    <option value="important">Important</option>
+                                    <option value="urgent">Urgent</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="notificationTarget">Send To</label>
+                                <select id="notificationTarget" class="form-control" required>
+                                    <option value="department">All Students (My Department)</option>
+                                    <option value="specific">Specific Group</option>
+                                    <option value="all">All My Groups</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="specificGroupContainer" style="display: none;">
+                                <label for="targetGroup">Select Group</label>
+                                <select id="targetGroup" class="form-control">
+                                    <option value="">Select a group</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" style="padding: 0 20px 20px 20px;">
+                            <label for="notificationMessage">Message</label>
+                            <textarea id="notificationMessage" class="form-control" rows="4" placeholder="Enter your message to students..." required></textarea>
+                        </div>
+                        <div style="padding: 0 20px 20px 20px;">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Send Notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sent Notifications History (Outgoing) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Sent Notifications History</h3>
+                    </div>
+                    <div class="table-container" id="sentNotificationsList">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Message</th>
+                                    <th>Type</th>
+                                    <th>Target</th>
+                                    <th>Sent Date</th>
+                                    <th>Sent By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="notificationsTableBody">
+                                <tr>
+                                    <td colspan="6" class="empty-state">No notifications sent yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Evaluation Modal -->
+    <div id="evaluationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="evaluationModalTitle">Evaluate Group</h3>
+                <button class="modal-close" onclick="closeEvaluationModal()">&times;</button>
+            </div>
+            <form id="evaluationForm" class="modal-body">
+                <input type="hidden" id="evaluationGroupId">
+                <input type="hidden" id="evaluationType">
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="margin: 0;"><strong>Group:</strong> <span id="evalGroupName"></span></p>
+                    <p style="margin: 5px 0 0 0;"><strong>Project:</strong> <span id="evalProjectTitle"></span></p>
+                </div>
+
+                <div id="midEvaluationFields">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="designMarks">Design Marks (Max 25)</label>
+                            <input type="number" id="designMarks" class="form-control" min="0" max="25" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="functionalityMarks">Functionality Marks (Max 30)</label>
+                            <input type="number" id="functionalityMarks" class="form-control" min="0" max="30" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="documentationMarks">Documentation Marks (Max 25)</label>
+                            <input type="number" id="documentationMarks" class="form-control" min="0" max="25" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="presentationMarks">Presentation Marks (Max 20)</label>
+                            <input type="number" id="presentationMarks" class="form-control" min="0" max="20" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="finalEvaluationFields" style="display: none;">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="finalMarks">Final Marks (Max 100)</label>
+                            <input type="number" id="finalMarks" class="form-control" min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label for="finalGrade">Grade</label>
+                            <select id="finalGrade" class="form-control">
+                                <option value="">Select Grade</option>
+                                <option value="A">A</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B">B</option>
+                                <option value="B-">B-</option>
+                                <option value="C+">C+</option>
+                                <option value="C">C</option>
+                                <option value="F">F</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="evaluationRemarks">Remarks</label>
+                    <textarea id="evaluationRemarks" class="form-control" rows="3" placeholder="Enter your remarks about this evaluation..."></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEvaluationModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Evaluation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Proposal View Modal -->
+    <div id="proposalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Proposal Details</h3>
+                <button class="modal-close" onclick="closeProposalModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="proposalModalContent">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeProposalModal()">Close</button>
+                <button type="button" class="btn btn-primary" id="addRemarksBtn">
+                    <i class="fas fa-comment"></i> Add Remarks
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group View Modal -->
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Group Details</h3>
+                <button class="modal-close" onclick="closeGroupModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="groupModalContent">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeGroupModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/instructor-dashboard.js"></script>
+</body>
+</html>

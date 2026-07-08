@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - PBL Management System</title>
+    <link rel="icon" href="fav.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            font-family: 'Poppins', 'Inter', sans-serif;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #3B82F6 100%);
+            padding: 20px;
+        }
+        
+        /* Main Container - Perfectly Centered */
+        .login-wrapper {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .login-card {
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+            text-align: center;
+        }
+        
+        /* Header */
+        .login-header {
+            margin-bottom: 30px;
+        }
+        
+        .login-icon {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(29, 78, 216, 0.35);
+        }
+        
+        .login-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 6px;
+        }
+        
+        .login-header p {
+            font-size: 15px;
+            color: #6B7280;
+        }
+        
+        /* Form */
+        .login-form {
+            text-align: left;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: #3B82F6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-control.error {
+            border-color: #EF4444;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        
+        .error-message {
+            color: #EF4444;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #1D4ED8 0%, #3B82F6 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(29, 78, 216, 0.35);
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(29, 78, 216, 0.45);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        .login-btn i {
+            margin-right: 8px;
+        }
+        
+        /* Back Link */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            color: #6B7280;
+            font-size: 14px;
+            text-decoration: none;
+            transition: color 0.3s;
+            margin-bottom: 25px;
+        }
+        
+        .back-link:hover {
+            color: #1D4ED8;
+        }
+        
+        .back-link i {
+            margin-right: 8px;
+        }
+        
+        /* Demo Info Box */
+        .demo-info {
+            width: 100%;
+            margin-top: 20px;
+            padding: 20px;
+            background: #F8FAFC;
+            border-radius: 16px;
+            border: 1px solid #E5E7EB;
+            text-align: left;
+        }
+        
+        .demo-info-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .demo-info-title i {
+            margin-right: 8px;
+            color: #3B82F6;
+        }
+        
+        .demo-info p {
+            font-size: 13px;
+            color: #6B7280;
+            margin-bottom: 10px;
+        }
+        
+        .demo-info strong {
+            color: #1F2937;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            font-size: 12px;
+            color: #6B7280;
+            margin: 10px 0;
+        }
+        
+        .demo-grid div {
+            background: white;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #E5E7EB;
+        }
+        
+        .demo-note {
+            font-size: 11px;
+            color: #9CA3AF;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #E5E7EB;
+        }
+        
+        /* Success notification */
+        .success-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10B981;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+            font-weight: 500;
+        }
+        
+        .success-notification.show {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 30px 20px;
+            }
+            
+            .login-header h1 {
+                font-size: 22px;
+            }
+            
+            .demo-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>Student Portal</h1>
+                <p>PBL Management System</p>
+            </div>
+            
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="studentId">Student ID</label>
+                    <input type="text" id="studentId" class="form-control" placeholder="e.g. 001-IT" required>
+                    <div class="error-message" id="studentIdError">Invalid student ID format</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                    <div class="error-message" id="passwordError">Incorrect password</div>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            
+            <a href="index.html" class="back-link">
+                <i class="fas fa-arrow-left"></i> Back to Home
+            </a>
+            
+           
+                <p class="demo-note">
+                    <i class="fas fa-star"></i> Pre-approved groups exist for: 001-IT, 002-IT, 003-IT, 004-AI, 005-AI, 006-AI
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="success-notification" id="successNotification">
+        <i class="fas fa-check-circle"></i>
+        <span>Login successful! Redirecting...</span>
+    </div>
+    
+    <script src="js/student-data.js"></script>
+    <script>
+        // Initialize system on load
+        StudentData.init();
+        
+        // Check if already logged in
+        const session = StudentData.getSession();
+        if (session) {
+            window.location.href = 'student-dashboard.html';
+        }
+        
+        // Handle login form
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            document.getElementById('studentId').classList.remove('error');
+            document.getElementById('password').classList.remove('error');
+            document.getElementById('studentIdError').classList.remove('show');
+            document.getElementById('passwordError').classList.remove('show');
+            
+            const studentId = document.getElementById('studentId').value.trim().toUpperCase();
+            const password = document.getElementById('password').value;
+            
+            // Validate student ID format
+            const idPattern = /^\d{3}-(IT|AI|SE|RO|CB)$/i;
+            if (!idPattern.test(studentId)) {
+                document.getElementById('studentId').classList.add('error');
+                document.getElementById('studentIdError').textContent = 'Invalid format. Use: 001-IT, 001-AI, etc.';
+                document.getElementById('studentIdError').classList.add('show');
+                return;
+            }
+            
+            // Attempt authentication
+            const result = StudentData.authenticate(studentId, password);
+            
+            if (result.success) {
+                // Show success notification
+                const notification = document.getElementById('successNotification');
+                notification.classList.add('show');
+                
+                // Redirect after short delay
+                setTimeout(() => {
+                    window.location.href = 'student-dashboard.html';
+                }, 1000);
+            } else {
+                // Show error
+                document.getElementById('password').classList.add('error');
+                document.getElementById('passwordError').textContent = result.message;
+                document.getElementById('passwordError').classList.add('show');
+            }
+        });
+        
+        // Clear errors on input
+        document.getElementById('studentId').addEventListener('input', function() {
+            this.classList.remove('error');
+            document.getElementById('studentIdError').classList.remove('show');
+        });
+        
+        document.getElementById('password').addEventListener('input', function() {
+            this.classList.remove('error');
+            document.getElementById('passwordError').classList.remove('show');
+        });
+    </script>
+</body>
+</html>

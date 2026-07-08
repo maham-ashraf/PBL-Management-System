@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - PBL Management System</title>
+    <link rel="icon" href="fav.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        // Authentication Check
+        (function() {
+            const session = localStorage.getItem('pblStudentSession');
+            if (!session) {
+                window.location.replace('student-login.html');
+                return;
+            }
+        })();
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1D4ED8;
+            --primary-dark: #1E40AF;
+            --secondary: #3B82F6;
+            --bg: #F8FAFC;
+            --card: #FFFFFF;
+            --text: #1F2937;
+            --text-muted: #6B7280;
+            --border: #E5E7EB;
+            --sidebar: #1E293B;
+            --sidebar-dark: #0F172A;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+        
+        body {
+            font-family: 'Poppins', 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        /* Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-dark) 100%);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 30px 25px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header i {
+            font-size: 50px;
+            color: var(--secondary);
+            margin-bottom: 15px;
+        }
+        
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .sidebar-header p {
+            font-size: 13px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        .user-card {
+            padding: 20px 25px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .user-info-sidebar h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .user-info-sidebar p {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .dept-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            background: var(--secondary);
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 15px 0;
+        }
+        
+        .nav-menu li {
+            margin: 2px 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+        
+        .nav-link i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 16px;
+        }
+        
+        /* Logout button - separate from nav links */
+        .logout-wrapper {
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: auto;
+        }
+        
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(239, 68, 68, 0.15);
+            border: none;
+            border-radius: 8px;
+            color: #FCA5A5;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+        
+        .logout-btn i {
+            margin-right: 10px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .header-date {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        
+        /* Sections */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .stat-card i {
+            font-size: 36px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .stat-card h3 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state i {
+            font-size: 70px;
+            color: #E5E7EB;
+            margin-bottom: 20px;
+        }
+        
+        .empty-state h3 {
+            font-size: 20px;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            font-family: inherit;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary i {
+            margin-right: 8px;
+        }
+        
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Group Section */
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .group-info h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .group-status {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .group-status.approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .group-status.pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .group-status.rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .group-meta {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        /* Members Grid */
+        .members-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .member-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 12px;
+        }
+        
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+        
+        .member-details h4 {
+            font-size: 15px;
+            margin-bottom: 3px;
+        }
+        
+        .member-details p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        /* Student Selection for Group */
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .student-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: var(--card);
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .student-card:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .student-card.selected {
+            border-color: var(--primary);
+            background: rgba(29, 78, 216, 0.05);
+        }
+        
+        .student-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .student-card .student-avatar {
+            width: 45px;
+            height: 45px;
+            margin-right: 12px;
+        }
+        
+        .student-info {
+            flex: 1;
+        }
+        
+        .student-info h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        
+        .student-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        .status-badge {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        
+        .status-badge.available {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .status-badge.grouped {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+        
+        /* Progress Bar */
+        .progress-section {
+            margin-bottom: 25px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        /* Submissions List */
+        .submissions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .submission-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            background: var(--bg);
+            border-radius: 10px;
+            border-left: 4px solid var(--border);
+        }
+        
+        .submission-item.completed {
+            border-left-color: var(--success);
+        }
+        
+        .submission-item.pending {
+            border-left-color: var(--warning);
+        }
+        
+        .submission-info h4 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .submission-info p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        /* Results Section */
+        .results-card {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .grade-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            font-weight: 800;
+            margin: 0 auto 25px;
+        }
+        
+        .marks-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .marks-display span {
+            font-size: 24px;
+            color: var(--text-muted);
+        }
+        
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .breakdown-table th {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            background: var(--bg);
+        }
+        
+        .breakdown-table td {
+            font-size: 14px;
+        }
+        
+        .breakdown-table .marks {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        /* Notifications */
+        .notification-item {
+            display: flex;
+            padding: 18px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--border);
+        }
+        
+        .notification-item.success { border-left-color: var(--success); }
+        .notification-item.warning { border-left-color: var(--warning); }
+        .notification-item.info { border-left-color: var(--secondary); }
+        
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .notification-item.success .notification-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+        
+        .notification-item.warning .notification-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+        
+        .notification-item.info .notification-icon {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--secondary);
+        }
+        
+        .notification-content h4 {
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+        
+        .notification-content p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal {
+            background: var(--card);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        /* Selected Members */
+        .selected-members {
+            margin-bottom: 20px;
+        }
+        
+        .selected-member {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .member-number {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            margin-right: 12px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .members-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Student Portal</h2>
+                <p>PBL Management System</p>
+            </div>
+
+            <div class="user-card" id="sidebarUserCard">
+                <div class="user-avatar" id="sidebarAvatar">S</div>
+                <div class="user-info-sidebar">
+                    <h4 id="sidebarUserName">Student</h4>
+                    <p id="sidebarUserId">ID: --</p>
+                    <span class="dept-badge" id="sidebarDept">--</span>
+                </div>
+            </div>
+
+            <ul class="nav-menu">
+                <li><a class="nav-link active" data-section="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a class="nav-link" data-section="group"><i class="fas fa-users"></i> My Group</a></li>
+                <li><a class="nav-link" data-section="submissions"><i class="fas fa-file-alt"></i> Submissions</a></li>
+                <li><a class="nav-link" data-section="results"><i class="fas fa-trophy"></i> Results</a></li>
+                <li><a class="nav-link" data-section="notifications"><i class="fas fa-bell"></i> Notifications</a></li>
+            </ul>
+
+            <div class="logout-wrapper">
+                <button class="logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1 id="pageTitle">Dashboard</h1>
+                <span class="header-date" id="currentDate"></span>
+            </div>
+
+            <!-- Dashboard Section -->
+            <section class="section active" id="dashboard-section">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <h3 id="dashGroupStatus">--</h3>
+                        <p>Group Status</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-file-alt"></i>
+                        <h3 id="dashSubmissions">--</h3>
+                        <p>Submissions</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-bell"></i>
+                        <h3 id="dashNotifications">--</h3>
+                        <p>Notifications</p>
+                    </div>
+                </div>
+
+                <div class="card" id="groupPreviewCard">
+                    <div class="card-header">
+                        <span class="card-title">My Group</span>
+                    </div>
+                    <div id="groupPreviewContent">
+                        <div class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h3>No Group Assigned</h3>
+                            <p>You are not currently assigned to any group. Create or request a group to get started.</p>
+                            <button class="btn-primary" onclick="dashboard.showSection('group')">
+                                <i class="fas fa-plus"></i> Create Group
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Group Section -->
+            <section class="section" id="group-section">
+                <div id="groupContent">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Submissions Section -->
+            <section class="section" id="submissions-section">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Project Submissions</span>
+                    </div>
+                    <div id="submissionsContent">
+                        <!-- Content loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="section" id="results-section">
+                <div id="resultsContent">
+                    <!-- Content loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Notifications Section -->
+            <section class="section" id="notifications-section">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">Notifications</span>
+                    </div>
+                    <div id="notificationsContent">
+                        <!-- Content loaded dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Create Group Modal -->
+    <div class="modal-overlay" id="createGroupModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Create Group Request</h2>
+                <button class="modal-close" onclick="dashboard.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="selected-members" id="selectedMembersList"></div>
+                <form id="groupRequestForm" onsubmit="event.preventDefault(); dashboard.submitGroupRequest();">
+                    <div class="form-group">
+                        <label>Group Name</label>
+                        <input type="text" class="form-control" id="groupName" placeholder="Enter group name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Title</label>
+                        <input type="text" class="form-control" id="projectTitle" placeholder="Enter project title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Project Description</label>
+                        <textarea class="form-control" id="projectDesc" rows="3" placeholder="Brief description of your project"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-paper-plane"></i> Send Request to Instructor
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="js/student-data.js"></script>
+    <script>
+        class StudentDashboard {
+            constructor() {
+                this.session = null;
+                this.student = null;
+                this.group = null;
+                this.selectedStudents = [];
+                this.init();
+            }
+
+            init() {
+                // Load session
+                this.session = StudentData.getSession();
+                if (!this.session) {
+                    window.location.href = 'student-login.html';
+                    return;
+                }
+
+                // Load student data
+                this.student = StudentData.getStudent(this.session.studentId);
+                if (!this.student) {
+                    StudentData.logout();
+                    window.location.href = 'student-login.html';
+                    return;
+                }
+
+                // Load group if exists
+                if (this.student.groupId) {
+                    this.group = StudentData.getGroup(this.student.groupId);
+                }
+
+                this.setupUI();
+                this.showSection('dashboard');
+            }
+
+            setupUI() {
+                // Update sidebar user info
+                document.getElementById('sidebarAvatar').textContent = this.student.name.charAt(0).toUpperCase();
+                document.getElementById('sidebarUserName').textContent = this.student.name;
+                document.getElementById('sidebarUserId').textContent = `ID: ${this.student.id}`;
+                document.getElementById('sidebarDept').textContent = this.student.department;
+
+                // Set current date
+                document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                });
+
+                // Setup navigation
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const section = link.dataset.section;
+                        this.showSection(section);
+                    });
+                });
+
+                // Logout button - FIXED: separate handler, no conflict
+                document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.logout();
+                });
+            }
+
+            logout() {
+                StudentData.logout();
+                window.location.href = 'student-login.html';
+            }
+
+            showSection(sectionName) {
+                // Update page title
+                const titles = {
+                    dashboard: 'Dashboard',
+                    group: 'My Group',
+                    submissions: 'Submissions',
+                    results: 'Results',
+                    notifications: 'Notifications'
+                };
+                document.getElementById('pageTitle').textContent = titles[sectionName] || 'Dashboard';
+
+                // Update active nav
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.dataset.section === sectionName) {
+                        link.classList.add('active');
+                    }
+                });
+
+                // Show section
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                document.getElementById(`${sectionName}-section`).classList.add('active');
+
+                // Load section content
+                switch(sectionName) {
+                    case 'dashboard': this.loadDashboard(); break;
+                    case 'group': this.loadGroupSection(); break;
+                    case 'submissions': this.loadSubmissions(); break;
+                    case 'results': this.loadResults(); break;
+                    case 'notifications': this.loadNotifications(); break;
+                }
+            }
+
+            loadDashboard() {
+                // Update stats
+                const hasGroup = this.group ? 'Active' : 'None';
+                document.getElementById('dashGroupStatus').textContent = hasGroup;
+                
+                const submissionCount = this.group ? 3 : 0;
+                document.getElementById('dashSubmissions').textContent = submissionCount;
+                
+                document.getElementById('dashNotifications').textContent = '3';
+
+                // Update group preview
+                const previewContent = document.getElementById('groupPreviewContent');
+                if (this.group) {
+                    const members = this.group.members.map(id => StudentData.getStudent(id));
+                    previewContent.innerHTML = `
+                        <div style="margin-bottom: 20px;">
+                            <h3 style="font-size: 18px; margin-bottom: 8px;">${this.group.name}</h3>
+                            <p style="color: var(--text-muted); font-size: 14px;">${this.group.projectTitle || 'No project title'}</p>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            ${members.map(m => `
+                                <div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg); border-radius: 20px;">
+                                    <div style="width: 28px; height: 28px; background: var(--secondary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600;">${m.name.charAt(0)}</div>
+                                    <span style="font-size: 13px;">${m.name}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <span class="group-status ${this.group.status}">${this.group.status}</span>
+                        </div>
+                    `;
+                } else {
+                    previewContent.innerHTML = `
+                        <div class="empty-state" style="padding: 30px;">
+                            <i class="fas fa-users" style="font-size: 50px;"></i>
+                            <h3 style="font-size: 18px;">No Group Assigned</h3>
+                            <p style="font-size: 14px;">You are not currently assigned to any group.</p>
+                            <button class="btn-primary" onclick="dashboard.showSection('group')">
+                                <i class="fas fa-plus"></i> Create Group
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            loadGroupSection() {
+                const container = document.getElementById('groupContent');
+
+                if (this.group) {
+                    // Show existing group
+                    const members = this.group.members.map(id => StudentData.getStudent(id));
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="group-header">
+                                <div class="group-info">
+                                    <h2>${this.group.name}</h2>
+                                    <p class="group-meta">Group ID: ${this.group.id} • ${this.student.department}</p>
+                                </div>
+                                <span class="group-status ${this.group.status}">${this.group.status}</span>
+                            </div>
+
+                            <div style="margin-bottom: 25px;">
+                                <h4 style="font-size: 14px; color: var(--text-muted); margin-bottom: 8px;">Project Title</h4>
+                                <p style="font-size: 16px; font-weight: 500;">${this.group.projectTitle || 'Not set'}</p>
+                            </div>
+
+                            <div class="progress-section">
+                                <div class="progress-header">
+                                    <span>Project Progress</span>
+                                    <span>${this.group.progress || 0}%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${this.group.progress || 0}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">Group Members (${members.length}/3)</span>
+                            </div>
+                            <div class="members-grid">
+                                ${members.map(m => `
+                                    <div class="member-card">
+                                        <div class="member-avatar">${m.name.charAt(0)}</div>
+                                        <div class="member-details">
+                                            <h4>${m.name} ${m.id === this.student.id ? '(You)' : ''}</h4>
+                                            <p>${m.id}</p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Show group creation interface
+                    const deptStudents = StudentData.getStudentsByDepartment(this.student.department)
+                        .filter(s => s.id !== this.student.id && s.status === 'available');
+
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="empty-state">
+                                <i class="fas fa-user-plus"></i>
+                                <h3>No Group Assigned</h3>
+                                <p>You don't have a group yet. Select up to 2 students from your department to create a group request.</p>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">Select Group Members</span>
+                                <span style="font-size: 13px; color: var(--text-muted);">Selected: ${this.selectedStudents.length}/2</span>
+                            </div>
+                            
+                            ${this.selectedStudents.length === 2 ? `
+                                <div style="margin-bottom: 20px;">
+                                    <button class="btn-primary" onclick="dashboard.openCreateGroupModal()">
+                                        <i class="fas fa-check"></i> Continue to Create Group
+                                    </button>
+                                </div>
+                            ` : ''}
+
+                            <div class="students-grid">
+                                ${deptStudents.length > 0 ? deptStudents.map(s => {
+                                    const isSelected = this.selectedStudents.includes(s.id);
+                                    const isFull = this.selectedStudents.length >= 2 && !isSelected;
+                                    return `
+                                        <div class="student-card ${isSelected ? 'selected' : ''} ${isFull ? 'disabled' : ''}" 
+                                             onclick="${isFull ? '' : `dashboard.toggleStudentSelection('${s.id}')`}">
+                                            <div class="student-avatar">${s.name.charAt(0)}</div>
+                                            <div class="student-info">
+                                                <h4>${s.name}</h4>
+                                                <p>${s.id}</p>
+                                            </div>
+                                            <span class="status-badge ${s.status}">${s.status}</span>
+                                        </div>
+                                    `;
+                                }).join('') : `
+                                    <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                                        <p style="color: var(--text-muted);">No available students in your department.</p>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            toggleStudentSelection(studentId) {
+                const index = this.selectedStudents.indexOf(studentId);
+                if (index > -1) {
+                    this.selectedStudents.splice(index, 1);
+                } else if (this.selectedStudents.length < 2) {
+                    this.selectedStudents.push(studentId);
+                }
+                this.loadGroupSection();
+            }
+
+            openCreateGroupModal() {
+                const modal = document.getElementById('createGroupModal');
+                const selectedList = document.getElementById('selectedMembersList');
+                
+                const allMembers = [this.student, ...this.selectedStudents.map(id => StudentData.getStudent(id))];
+                
+                selectedList.innerHTML = `
+                    <label style="font-size: 14px; font-weight: 500; margin-bottom: 12px; display: block;">Selected Members</label>
+                    ${allMembers.map((m, i) => `
+                        <div class="selected-member">
+                            <div class="member-number">${i + 1}</div>
+                            <div>
+                                <strong>${m.name}</strong>
+                                <p style="font-size: 13px; color: var(--text-muted); margin: 0;">${m.id}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+                
+                modal.classList.add('active');
+            }
+
+            closeModal() {
+                document.getElementById('createGroupModal').classList.remove('active');
+            }
+
+            submitGroupRequest() {
+                const groupName = document.getElementById('groupName').value;
+                const projectTitle = document.getElementById('projectTitle').value;
+                const projectDesc = document.getElementById('projectDesc').value;
+
+                if (!groupName || !projectTitle) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+
+                // Create group request
+                const memberIds = [this.student.id, ...this.selectedStudents];
+                
+                const newGroup = {
+                    id: `GRP-${Date.now()}`,
+                    name: groupName,
+                    department: this.student.department,
+                    members: memberIds,
+                    leaderId: this.student.id,
+                    projectTitle: projectTitle,
+                    projectDescription: projectDesc,
+                    status: 'pending',
+                    progress: 0,
+                    createdAt: new Date().toISOString()
+                };
+
+                // Save to localStorage
+                const groups = JSON.parse(localStorage.getItem('pblGroups') || '[]');
+                groups.push(newGroup);
+                localStorage.setItem('pblGroups', JSON.stringify(groups));
+
+                // Update student statuses
+                const students = JSON.parse(localStorage.getItem('pblStudents') || '[]');
+                memberIds.forEach(id => {
+                    const s = students.find(st => st.id === id);
+                    if (s) {
+                        s.groupId = newGroup.id;
+                        s.status = 'pending';
+                    }
+                });
+                localStorage.setItem('pblStudents', JSON.stringify(students));
+
+                // Update current student
+                this.student.groupId = newGroup.id;
+                this.student.status = 'pending';
+                this.group = newGroup;
+
+                // Reset selection
+                this.selectedStudents = [];
+                this.closeModal();
+
+                // Show success and reload
+                alert('Group request sent to instructor successfully!');
+                this.loadGroupSection();
+                this.loadDashboard();
+            }
+
+            loadSubmissions() {
+                const container = document.getElementById('submissionsContent');
+                
+                if (!this.group) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-file-alt"></i>
+                            <h3>No Submissions</h3>
+                            <p>You need to be in a group to submit project documents.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const submissions = this.group.submissions || {
+                    proposal: { status: 'pending', submittedAt: null, marks: null },
+                    mid: { status: 'pending', submittedAt: null, marks: null },
+                    final: { status: 'pending', submittedAt: null, marks: null }
+                };
+
+                container.innerHTML = `
+                    <div class="submissions-list">
+                        <div class="submission-item ${submissions.proposal.status}">
+                            <div class="submission-info">
+                                <h4>Project Proposal</h4>
+                                <p>${submissions.proposal.submittedAt ? 'Submitted on ' + new Date(submissions.proposal.submittedAt).toLocaleDateString() : 'Not submitted yet'}</p>
+                            </div>
+                            <span class="status-badge ${submissions.proposal.status}">${submissions.proposal.status}</span>
+                        </div>
+                        <div class="submission-item ${submissions.mid.status}">
+                            <div class="submission-info">
+                                <h4>Mid Evaluation</h4>
+                                <p>${submissions.mid.submittedAt ? 'Submitted on ' + new Date(submissions.mid.submittedAt).toLocaleDateString() : 'Not submitted yet'}</p>
+                            </div>
+                            <span class="status-badge ${submissions.mid.status}">${submissions.mid.status}</span>
+                        </div>
+                        <div class="submission-item ${submissions.final.status}">
+                            <div class="submission-info">
+                                <h4>Final Report</h4>
+                                <p>${submissions.final.submittedAt ? 'Submitted on ' + new Date(submissions.final.submittedAt).toLocaleDateString() : 'Not submitted yet'}</p>
+                            </div>
+                            <span class="status-badge ${submissions.final.status}">${submissions.final.status}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            loadResults() {
+                const container = document.getElementById('resultsContent');
+                
+                if (!this.group || this.group.status !== 'approved') {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="empty-state">
+                                <i class="fas fa-trophy"></i>
+                                <h3>Results Not Available</h3>
+                                <p>Results will be available once your group is approved and evaluations are completed.</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Get results from data with better error handling
+                let results = null;
+                try {
+                    if (StudentData && typeof StudentData.getResults === 'function') {
+                        results = StudentData.getResults(this.group.id);
+                    }
+                } catch (e) {
+                    console.error('Error loading results:', e);
+                }
+                
+                if (!results) {
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="empty-state">
+                                <i class="fas fa-clock"></i>
+                                <h3>Evaluation in Progress</h3>
+                                <p>Your project is being evaluated. Results will be published soon.</p>
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                console.log('Loaded results for display:', results);
+
+                container.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <button class="btn-primary" onclick="dashboard.downloadResultPDF()">
+                            <i class="fas fa-download"></i> Download Result PDF
+                        </button>
+                    </div>
+
+                    <div class="card results-card">
+                        <div class="grade-circle">${results.grade}</div>
+                        <h2 style="margin-bottom: 10px;">Congratulations!</h2>
+                        <p style="color: var(--text-muted); margin-bottom: 30px;">Your group has completed the project evaluation.</p>
+                        
+                        <div class="marks-display">
+                            ${results.totalMarks}<span>/100</span>
+                        </div>
+                        <p style="color: var(--text-muted); margin-bottom: 30px;">Total Marks Obtained</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Marks Breakdown</span>
+                        </div>
+                        <table class="breakdown-table">
+                            <thead>
+                                <tr>
+                                    <th>Component</th>
+                                    <th>Max Marks</th>
+                                    <th>Obtained</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Project Proposal</td>
+                                    <td>20</td>
+                                    <td class="marks">${results.breakdown?.proposal || 0}</td>
+                                </tr>
+                                <tr>
+                                    <td>Mid Evaluation</td>
+                                    <td>30</td>
+                                    <td class="marks">${results.breakdown?.midEvaluation || 0}</td>
+                                </tr>
+                                <tr>
+                                    <td>Final Report</td>
+                                    <td>35</td>
+                                    <td class="marks">${results.breakdown?.final || 0}</td>
+                                </tr>
+                                <tr>
+                                    <td>Presentation</td>
+                                    <td>15</td>
+                                    <td class="marks">${results.breakdown?.presentation || 0}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">Instructor Remarks</span>
+                        </div>
+                        <div style="background: var(--bg); padding: 20px; border-radius: 10px; border-left: 4px solid var(--success);">
+                            <p style="font-style: italic; line-height: 1.6;">"${results && results.remarks ? results.remarks : 'No remarks provided by instructor.'}"</p>
+                            <p style="margin-top: 15px; font-size: 13px; color: var(--text-muted);">
+                                — ${results && results.instructorName ? results.instructorName : 'Instructor'}${results && results.evaluatedAt ? ', ' + new Date(results.evaluatedAt).toLocaleDateString() : ''}
+                            </p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            loadNotifications() {
+                const container = document.getElementById('notificationsContent');
+                
+                const notifications = [
+                    { title: 'Welcome to PBL System', message: 'Your student account is now active and ready to use.', type: 'info', time: '2 days ago' },
+                    { title: 'Group Formation Open', message: 'You can now create or join project groups for this semester.', type: 'info', time: '1 day ago' },
+                    { title: 'Project Deadline', message: 'Project proposal submission deadline is approaching.', type: 'warning', time: '5 hours ago' }
+                ];
+
+                if (this.group && this.group.status === 'approved') {
+                    notifications.unshift({
+                        title: 'Group Approved',
+                        message: `Your group "${this.group.name}" has been approved by the instructor.`,
+                        type: 'success',
+                        time: 'Just now'
+                    });
+                }
+
+                container.innerHTML = notifications.map(n => `
+                    <div class="notification-item ${n.type}">
+                        <div class="notification-icon">
+                            <i class="fas fa-${n.type === 'success' ? 'check-circle' : n.type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                        </div>
+                        <div class="notification-content">
+                            <h4>${n.title}</h4>
+                            <p>${n.message}</p>
+                            <small>${n.time}</small>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            downloadResultPDF() {
+                if (!this.group) {
+                    alert('No group data available');
+                    return;
+                }
+
+                // Get results with better error handling
+                let results = null;
+                try {
+                    if (StudentData && typeof StudentData.getResults === 'function') {
+                        results = StudentData.getResults(this.group.id);
+                    }
+                } catch (e) {
+                    console.error('Error getting results:', e);
+                }
+
+                if (!results) {
+                    alert('Results not available yet. Please ensure your group has been evaluated.');
+                    return;
+                }
+
+                console.log('Generating PDF with results:', results);
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Header Background
+                doc.setFillColor(29, 78, 216); // #1D4ED8
+                doc.rect(0, 0, 210, 40, 'F');
+
+                // Header Text
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(20);
+                doc.text('PBL Management System', 105, 20, { align: 'center' });
+                doc.setFontSize(14);
+                doc.text('Student Result Report', 105, 30, { align: 'center' });
+
+                // Reset text color
+                doc.setTextColor(31, 41, 55);
+
+                // Student Information Section
+                let y = 55;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('STUDENT INFORMATION', 15, y);
+                
+                // Line under section title
+                doc.setDrawColor(29, 78, 216);
+                doc.setLineWidth(0.5);
+                doc.line(15, y + 2, 195, y + 2);
+
+                y += 12;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+
+                // Two column layout for student info
+                const leftCol = 15;
+                const rightCol = 110;
+
+                // Labels and values
+                doc.setTextColor(107, 114, 128);
+                doc.text('Student Name:', leftCol, y);
+                doc.setTextColor(31, 41, 55);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.student.name, leftCol + 35, y);
+
+                doc.setTextColor(107, 114, 128);
+                doc.setFont('helvetica', 'normal');
+                doc.text('Student ID:', rightCol, y);
+                doc.setTextColor(31, 41, 55);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.student.id, rightCol + 30, y);
+
+                y += 10;
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text('Department:', leftCol, y);
+                doc.setTextColor(31, 41, 55);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.student.department, leftCol + 35, y);
+
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor(107, 114, 128);
+                doc.text('Group Name:', rightCol, y);
+                doc.setTextColor(31, 41, 55);
+                doc.setFont('helvetica', 'bold');
+                doc.text(this.group.name, rightCol + 30, y);
+
+                // Group Members Section
+                y += 20;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.text('GROUP MEMBERS', 15, y);
+                doc.setDrawColor(29, 78, 216);
+                doc.line(15, y + 2, 195, y + 2);
+
+                y += 10;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(107, 114, 128);
+
+                const members = this.group.members.map(id => StudentData.getStudent(id));
+                members.forEach((m, i) => {
+                    doc.text(`${i + 1}. ${m.name} (${m.id})`, 15, y);
+                    y += 7;
+                });
+
+                // Results Section
+                y += 15;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(31, 41, 55);
+                doc.text('EVALUATION RESULTS', 15, y);
+                doc.setDrawColor(29, 78, 216);
+                doc.line(15, y + 2, 195, y + 2);
+
+                // Table Header
+                y += 12;
+                doc.setFillColor(248, 250, 252); // #F8FAFC
+                doc.rect(15, y - 6, 180, 10, 'F');
+                
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10);
+                doc.setTextColor(31, 41, 55);
+                doc.text('Evaluation Component', 20, y);
+                doc.text('Max Marks', 110, y);
+                doc.text('Obtained', 150, y);
+
+                // Table Rows
+                y += 10;
+                doc.setFont('helvetica', 'normal');
+                
+                const breakdown = results.breakdown || {};
+                const components = [
+                    { name: 'Project Proposal', max: '20', marks: breakdown.proposal || 0 },
+                    { name: 'Mid Evaluation', max: '30', marks: breakdown.midEvaluation || 0 },
+                    { name: 'Final Report', max: '35', marks: breakdown.final || 0 },
+                    { name: 'Presentation', max: '15', marks: breakdown.presentation || 0 }
+                ];
+
+                components.forEach((comp, i) => {
+                    if (i % 2 === 1) {
+                        doc.setFillColor(248, 250, 252);
+                        doc.rect(15, y - 6, 180, 10, 'F');
+                    }
+                    doc.text(comp.name, 20, y);
+                    doc.text(comp.max, 118, y);
+                    doc.setFont('helvetica', 'bold');
+                    doc.setTextColor(29, 78, 216);
+                    doc.text(comp.marks.toString(), 155, y);
+                    doc.setFont('helvetica', 'normal');
+                    doc.setTextColor(31, 41, 55);
+                    y += 10;
+                });
+
+                // Total Row
+                y += 2;
+                doc.setFillColor(29, 78, 216);
+                doc.rect(15, y - 6, 180, 12, 'F');
+                doc.setTextColor(255, 255, 255);
+                doc.setFont('helvetica', 'bold');
+                doc.text('TOTAL', 20, y);
+                doc.text('100', 118, y);
+                doc.text(results.totalMarks.toString(), 155, y);
+
+                // Grade Box
+                y += 25;
+                doc.setDrawColor(29, 78, 216);
+                doc.setLineWidth(1);
+                doc.roundedRect(75, y - 15, 60, 30, 5, 5, 'S');
+                
+                doc.setFontSize(10);
+                doc.setTextColor(107, 114, 128);
+                doc.text('GRADE', 105, y - 5, { align: 'center' });
+                
+                doc.setFontSize(24);
+                doc.setTextColor(29, 78, 216);
+                doc.setFont('helvetica', 'bold');
+                doc.text(results.grade, 105, y + 8, { align: 'center' });
+
+                // Remarks Section
+                y += 35;
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(12);
+                doc.setTextColor(31, 41, 55);
+                doc.text('INSTRUCTOR REMARKS', 15, y);
+                doc.setDrawColor(29, 78, 216);
+                doc.line(15, y + 2, 195, y + 2);
+
+                // Get remarks with better fallback
+                const remarksText = results && results.remarks ? results.remarks : 'No remarks provided by instructor.';
+                
+                // Calculate text height for dynamic box
+                doc.setFont('helvetica', 'italic');
+                doc.setFontSize(10);
+                const splitRemarks = doc.splitTextToSize(`"${remarksText}"`, 170);
+                const textHeight = splitRemarks.length * 5; // 5 units per line
+                const boxHeight = Math.max(25, textHeight + 15); // Minimum 25, or based on text
+
+                y += 12;
+                doc.setFillColor(248, 250, 252);
+                doc.setDrawColor(229, 231, 235);
+                doc.roundedRect(15, y - 6, 180, boxHeight, 3, 3, 'FD');
+                
+                doc.setTextColor(31, 41, 55);
+                doc.text(splitRemarks, 20, y + 4);
+
+                // Instructor Info - position based on box height
+                y += boxHeight + 10;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                doc.setTextColor(107, 114, 128);
+                const instructorName = results && results.instructorName ? results.instructorName : 'Instructor';
+                const evalDate = results && results.evaluatedAt ? new Date(results.evaluatedAt).toLocaleDateString() : new Date().toLocaleDateString();
+                doc.text(`Instructor: ${instructorName}`, 15, y);
+                doc.text(`Date: ${evalDate}`, 150, y);
+
+                // Footer
+                y = 280;
+                doc.setDrawColor(229, 231, 235);
+                doc.line(15, y, 195, y);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(156, 163, 175);
+                doc.text('Generated by PBL Management System', 105, y + 8, { align: 'center' });
+                doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, y + 13, { align: 'center' });
+
+                // Save PDF
+                doc.save(`${this.student.id}_Result.pdf`);
+            }
+        }
+
+        // Initialize dashboard
+        const dashboard = new StudentDashboard();
+    </script>
+</body>
+</html>

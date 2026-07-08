@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - PBL Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="fav.png">
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .loading-container {
+            text-align: center;
+            color: white;
+        }
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-container">
+        <div class="spinner"></div>
+        <h2>Loading Student Dashboard...</h2>
+        <p>Please wait while we verify your credentials</p>
+    </div>
+
+    <script>
+        // Check if user is logged in and is student
+        const loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+        
+        if (!loggedInUser) {
+            // Not logged in, redirect to login
+            window.location.href = 'login.html';
+        } else if (loggedInUser.role !== 'student') {
+            // Not student, redirect to appropriate dashboard
+            const dashboardMap = {
+                'admin': 'admin.html',
+                'instructor': 'instructor.html'
+            };
+            window.location.href = dashboardMap[loggedInUser.role] || 'login.html';
+        } else {
+            // Valid student, load student panel (new system)
+            window.location.href = 'student-panel.html';
+        }
+    </script>
+</body>
+</html>
