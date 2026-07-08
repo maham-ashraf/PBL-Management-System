@@ -165,9 +165,6 @@ This is a frontend simulation project. Feel free to:
 - Contribute to the codebase
 - Enhance the UI/UX
 
-## License
-
-This project is for educational purposes. Feel free to use and modify as needed.
 
 ---
 
